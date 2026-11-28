@@ -86,6 +86,28 @@ class PageCacheKernelPluginTest extends TestCase
         $this->assertFalse($response->getHeader(ResponseInspector::CACHED_NONCE_HEADER));
     }
 
+    public function testNonceIsStoredWithoutContentType(): void
+    {
+        $response = $this->createResponse('<script nonce="' . self::NONCE . '"></script>');
+
+        $this->assertFalse($response->getHeader('Content-Type'));
+        $this->assertNull($this->createPlugin()->beforeProcess($this->createKernel(), $response));
+        $this->assertNotFalse($response->getHeader(ResponseInspector::CACHED_NONCE_HEADER));
+    }
+
+    public function testExistingInternalHeaderIsReplaced(): void
+    {
+        $response = $this->createResponse('<script nonce="' . self::NONCE . '"></script>');
+        $response->setHeader(ResponseInspector::CACHED_NONCE_HEADER, 'aW5qZWN0ZWQ=');
+
+        $this->createPlugin()->beforeProcess($this->createKernel(), $response);
+
+        $this->assertSame(
+            self::NONCE,
+            $response->getHeader(ResponseInspector::CACHED_NONCE_HEADER)->getFieldValue()
+        );
+    }
+
     public function testLoadedResponseIsMarkedAsHit(): void
     {
         $response = $this->createResponse('');
