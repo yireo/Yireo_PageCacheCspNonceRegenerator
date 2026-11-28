@@ -5,6 +5,7 @@ namespace Yireo\PageCacheCspNonceRegenerator\Test\Unit\Observer;
 use Magento\Csp\Api\Data\ModeConfiguredInterface;
 use Magento\Csp\Api\ModeConfigManagerInterface;
 use Magento\Csp\Helper\CspNonceProvider;
+use Magento\Framework\App\PageCache\NotCacheableInterface;
 use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
@@ -183,6 +184,88 @@ class RefreshNoncesObserverTest extends TestCase
         $observer->execute($this->createEventObserver($response));
 
         $this->assertSame(self::HTML, $response->getBody());
+    }
+
+    public function testNonHttpResponseIsIgnored(): void
+    {
+        $observer = new Observer(['event' => new Event(['response' => null])]);
+
+        $this->createObserver()->execute($observer);
+
+        $this->addToAssertionCount(1);
+    }
+
+    public function testNotCacheableResponseIsLeftUntouched(): void
+    {
+        $response = new class extends HttpResponse implements NotCacheableInterface {
+            public function __construct()
+            {
+            }
+        };
+        $response->setBody(self::HTML);
+        $response->setHeader(ResponseInspector::CACHED_NONCE_HEADER, self::OLD_NONCE);
+        $response->setHeader('Content-Security-Policy', "script-src 'self'");
+        $this->cacheHitRegistry->markAsHit($response);
+
+        $this->createObserver()->execute($this->createEventObserver($response));
+
+        $this->assertSame(self::HTML, $response->getBody());
+        $this->assertSame("script-src 'self';", $response->getHeader('Content-Security-Policy')->getFieldValue());
+        $this->assertFalse($response->getHeader(ResponseInspector::CACHED_NONCE_HEADER));
+    }
+
+    public function testRegeneratedNonceEqualToCachedNonceLeavesResponseUntouched(): void
+    {
+        $response = $this->createCachedResponse();
+        $response->setHeader(ResponseInspector::CACHED_NONCE_HEADER, self::NEW_NONCE, true);
+
+        $this->createObserver()->execute($this->createEventObserver($response));
+
+        $this->assertSame(self::HTML, $response->getBody());
+        $this->assertSame(
+            "default-src 'self'; script-src 'self';",
+            $response->getHeader('Content-Security-Policy')->getFieldValue()
+        );
+    }
+
+    public function testScriptSrcElemIsNotMistakenForScriptSrc(): void
+    {
+        $response = $this->createCachedResponse();
+        $response->setHeader('Content-Security-Policy', "default-src 'self'; script-src-elem 'self'", true);
+
+        $this->createObserver()->execute($this->createEventObserver($response));
+
+        $this->assertSame(self::HTML, $response->getBody());
+        $this->assertSame(
+            "default-src 'self'; script-src-elem 'self';",
+            $response->getHeader('Content-Security-Policy')->getFieldValue()
+        );
+    }
+
+    public function testAllOccurrencesOfCachedNonceAreReplaced(): void
+    {
+        $response = $this->createCachedResponse();
+        $response->setBody(str_repeat('<script nonce="' . self::OLD_NONCE . '">a()</script>', 3));
+
+        $this->createObserver()->execute($this->createEventObserver($response));
+
+        $this->assertSame(
+            str_repeat('<script nonce="' . self::NEW_NONCE . '">a()</script>', 3),
+            $response->getBody()
+        );
+    }
+
+    public function testUnsafeInlineScriptSrcLeavesResponseUntouched(): void
+    {
+        $response = $this->createCachedResponse();
+        $policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval';";
+        $response->setHeader('Content-Security-Policy', $policy, true);
+
+        $this->createObserver()->execute($this->createEventObserver($response));
+
+        $this->assertSame(self::HTML, $response->getBody());
+        $this->assertSame($policy, $response->getHeader('Content-Security-Policy')->getFieldValue());
+        $this->assertFalse($response->getHeader(ResponseInspector::CACHED_NONCE_HEADER));
     }
 
     private function createObserver(

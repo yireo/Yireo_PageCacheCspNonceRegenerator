@@ -103,6 +103,12 @@ class RefreshNoncesObserver implements ObserverInterface
             return $policy;
         }
 
+        if (preg_match('/(?:^|;)\s*script-src(?=[\s;]|$)([^;]*)/', $policy, $matches)
+            && str_contains($matches[1], "'unsafe-inline'")
+        ) {
+            return null;
+        }
+
         $count = 0;
         $result = preg_replace(
             '/(^|;)(\s*)script-src(?=[\s;]|$)/',
