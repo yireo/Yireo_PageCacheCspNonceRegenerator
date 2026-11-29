@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="before.body.end">
+            <block name="yireo_page_cache_csp_nonce_regenerator_test_fixture.scripts"
+                   template="Yireo_PageCacheCspNonceRegeneratorTestFixture::scripts.phtml">
+                <arguments>
+                    <argument name="nonce_view_model" xsi:type="object">Yireo\PageCacheCspNonceRegeneratorTestFixture\ViewModel\Nonce</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

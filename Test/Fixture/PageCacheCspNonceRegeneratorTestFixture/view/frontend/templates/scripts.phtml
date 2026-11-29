@@ -1,0 +1,16 @@
+<?php declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+use Yireo\PageCacheCspNonceRegeneratorTestFixture\ViewModel\Nonce;
+
+/** @version 1.0.0 */
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Nonce $nonceViewModel */
+$nonceViewModel = $block->getData('nonce_view_model');
+?>
+<div id="page-cache-csp-nonce-fixture" data-render-id="<?= $escaper->escapeHtmlAttr($nonceViewModel->getRenderId()) ?>"></div>
+<script nonce="<?= $escaper->escapeHtmlAttr($nonceViewModel->getNonce()) ?>">document.body.dataset.cspNonceTrusted = 'executed';</script>
+<script nonce="injected">document.body.dataset.cspNonceInjected = 'executed';</script>
+<script>document.body.dataset.cspNoncePlain = 'executed';</script>

@@ -1,0 +1,19 @@
+{
+    "name": "yireo/magento2-page-cache-csp-nonce-regenerator-test-fixture",
+    "version": "1.0.0",
+    "description": "Test fixture for Yireo_PageCacheCspNonceRegenerator: Renders inline scripts with a trusted, an injected and no nonce. Do not install in production.",
+    "type": "magento2-module",
+    "require": {
+        "loki/magento2-functional-tests": "*",
+        "yireo/magento2-page-cache-csp-nonce-regenerator": "*"
+    },
+    "license": "OSL-3.0",
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Yireo\\PageCacheCspNonceRegeneratorTestFixture\\": ""
+        }
+    }
+}
