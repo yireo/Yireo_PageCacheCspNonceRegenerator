@@ -35,6 +35,18 @@ class PageCacheKernelPluginTest extends TestCase
         );
     }
 
+    public function testStoresHtmlEscapedNonceOfRenderedPage(): void
+    {
+        $response = $this->createResponse('<script nonce="bm9uY2U&#x3D;"></script>');
+
+        $this->createPlugin()->beforeProcess($this->createKernel(), $response);
+
+        $this->assertSame(
+            self::NONCE,
+            $response->getHeader(ResponseInspector::CACHED_NONCE_HEADER)->getFieldValue()
+        );
+    }
+
     public function testInjectedNonceDoesNotGetStored(): void
     {
         $response = $this->createResponse('<script nonce="injected"></script>');

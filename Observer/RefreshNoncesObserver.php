@@ -63,8 +63,8 @@ class RefreshNoncesObserver implements ObserverInterface
         }
 
         $response->setBody(str_replace(
-            'nonce="' . $cachedNonce . '"',
-            'nonce="' . $regeneratedNonce . '"',
+            $this->responseInspector->getNonceAttributes($cachedNonce),
+            $this->responseInspector->getNonceAttributes($regeneratedNonce),
             (string)$response->getBody()
         ));
         $response->setHeader($headerName, $policy, true);

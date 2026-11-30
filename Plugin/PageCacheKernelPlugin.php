@@ -47,7 +47,7 @@ class PageCacheKernelPlugin
             return null;
         }
 
-        if (!str_contains($body, 'nonce="' . $nonce . '"')) {
+        if (!$this->responseInspector->containsNonce($body, $nonce)) {
             return null;
         }
 

@@ -92,6 +92,23 @@ class ResponseInspectorTest extends TestCase
         ];
     }
 
+    public function testGetNonceAttributesReturnsRawAndEscapedForm(): void
+    {
+        $this->assertSame(
+            ['nonce="ab+c/d="', 'nonce="ab&#x2B;c&#x2F;d&#x3D;"'],
+            (new ResponseInspector())->getNonceAttributes('ab+c/d=')
+        );
+    }
+
+    public function testContainsNonce(): void
+    {
+        $responseInspector = new ResponseInspector();
+
+        $this->assertTrue($responseInspector->containsNonce('<script nonce="abc="></script>', 'abc='));
+        $this->assertTrue($responseInspector->containsNonce('<script nonce="abc&#x3D;"></script>', 'abc='));
+        $this->assertFalse($responseInspector->containsNonce('<script nonce="abc"></script>', 'abc='));
+    }
+
     private function createResponse(): HttpResponse
     {
         return (new ReflectionClass(HttpResponse::class))->newInstanceWithoutConstructor();

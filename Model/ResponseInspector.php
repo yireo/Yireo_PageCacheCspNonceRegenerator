@@ -28,6 +28,28 @@ class ResponseInspector
         return (bool)preg_match('/public.*s-maxage=\d+/', (string)$cacheControl->getFieldValue());
     }
 
+    /**
+     * @param string $nonce
+     * @return string[] Nonce attribute as printed raw (Hyva) and via Escaper::escapeHtmlAttr() (SecureHtmlRenderer)
+     */
+    public function getNonceAttributes(string $nonce): array
+    {
+        $escapedNonce = strtr($nonce, ['+' => '&#x2B;', '/' => '&#x2F;', '=' => '&#x3D;']);
+
+        return ['nonce="' . $nonce . '"', 'nonce="' . $escapedNonce . '"'];
+    }
+
+    public function containsNonce(string $body, string $nonce): bool
+    {
+        foreach ($this->getNonceAttributes($nonce) as $nonceAttribute) {
+            if (str_contains($body, $nonceAttribute)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function pullCachedNonce(HttpResponse $response): ?string
     {
         $header = $response->getHeader(self::CACHED_NONCE_HEADER);

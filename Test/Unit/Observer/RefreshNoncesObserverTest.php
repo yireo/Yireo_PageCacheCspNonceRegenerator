@@ -255,6 +255,19 @@ class RefreshNoncesObserverTest extends TestCase
         );
     }
 
+    public function testHtmlEscapedCachedNonceIsReplacedWithEscapedNonce(): void
+    {
+        $response = $this->createCachedResponse();
+        $response->setBody('<script nonce="b2xkbm9uY2U&#x3D;">a()</script><script nonce="b2xkbm9uY2U=">b()</script>');
+
+        $this->createObserver()->execute($this->createEventObserver($response));
+
+        $this->assertSame(
+            '<script nonce="bmV3bm9uY2U&#x3D;">a()</script><script nonce="bmV3bm9uY2U=">b()</script>',
+            $response->getBody()
+        );
+    }
+
     public function testUnsafeInlineScriptSrcLeavesResponseUntouched(): void
     {
         $response = $this->createCachedResponse();

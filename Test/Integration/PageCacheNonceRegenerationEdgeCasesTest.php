@@ -9,6 +9,7 @@ use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\Framework\Event\ConfigInterface as EventConfig;
 use Magento\Framework\Event\ManagerInterface as EventManager;
 use Magento\Framework\Interception\PluginList\PluginList;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use Magento\PageCache\Model\Cache\Type as PageCacheType;
 use Magento\TestFramework\Helper\Bootstrap;
 use Magento\TestFramework\ObjectManager;
@@ -122,6 +123,31 @@ class PageCacheNonceRegenerationEdgeCasesTest extends TestCase
         $policy = (string)$header->getFieldValue();
         $this->assertStringContainsString("'unsafe-inline'", $policy);
         $this->assertStringNotContainsString("'nonce-", $policy);
+    }
+
+    /**
+     * @magentoCache full_page enabled
+     * @magentoConfigFixture default/system/full_page_cache/caching_application 1
+     * @magentoConfigFixture current_store csp/mode/storefront/report_only 0
+     * @magentoConfigFixture current_store csp/policies/storefront/scripts/inline 0
+     */
+    public function testSecureHtmlRendererNonceIsRegeneratedOnCacheHit(): void
+    {
+        $nonce = $this->generateNonce();
+        $html = $this->getObjectManager()->get(SecureHtmlRenderer::class)->renderTag('script', [], 'a()', false);
+        $this->assertStringContainsString('&#x3D;"', $html);
+        $this->renderAndCache($html);
+        $this->resetNonce();
+
+        $cachedResponse = $this->loadFromCache();
+        $this->assertInstanceOf(HttpResponse::class, $cachedResponse);
+        $this->sendResponse($cachedResponse);
+
+        $body = (string)$cachedResponse->getBody();
+        $this->assertStringNotContainsString(rtrim($nonce, '='), $body);
+        $this->assertSame(1, preg_match('/<script nonce="([A-Za-z0-9]+)&#x3D;">a\(\)<\/script>/', $body, $matches));
+        $policy = (string)$cachedResponse->getHeader('Content-Security-Policy')->getFieldValue();
+        $this->assertStringContainsString("'nonce-" . $matches[1] . "='", $policy);
     }
 
     /**
