@@ -7,6 +7,7 @@ export const CACHED_NONCE_HEADER = 'x-yireo-csp-cached-nonce';
 
 export const fixtureScripts = {
     trusted: 'cspNonceTrusted',
+    secure: 'cspNonceSecure',
     injected: 'cspNonceInjected',
     plain: 'cspNoncePlain',
 };
@@ -133,8 +134,14 @@ export async function expectNoInternalHeader(response: Response) {
     ).toEqual([]);
 }
 
+/**
+ * All nonce attributes, with the HTML entities of Escaper::escapeHtmlAttr() (used by SecureHtmlRenderer) decoded
+ */
 export function getNonceAttributes(html: string): string[] {
-    return Array.from(html.matchAll(/\snonce="([^"]*)"/g), match => match[1]);
+    return Array.from(html.matchAll(/\snonce="([^"]*)"/g), match => match[1]
+        .replaceAll('&#x2B;', '+')
+        .replaceAll('&#x2F;', '/')
+        .replaceAll('&#x3D;', '='));
 }
 
 export function countOccurrences(html: string, needle: string): number {

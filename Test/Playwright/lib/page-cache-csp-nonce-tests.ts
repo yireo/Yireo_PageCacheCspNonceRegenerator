@@ -30,6 +30,7 @@ export function definePageCacheCspNonceTests(theme: string) {
         expect(await getScriptSrc(miss.response)).toContain(`'nonce-${miss.trustedNonce}'`);
         await expectNoInternalHeader(miss.response);
         await expectScriptExecuted(page, fixtureScripts.trusted);
+        await expectScriptExecuted(page, fixtureScripts.secure);
     });
 
     test('regenerates the nonce on a cache hit', async function ({page}) {
@@ -41,8 +42,10 @@ export function definePageCacheCspNonceTests(theme: string) {
         expect(scriptSrc).toContain(`'nonce-${hit.trustedNonce}'`);
         expect(scriptSrc).not.toContain(miss.trustedNonce);
         expect(hit.html).not.toContain(miss.trustedNonce);
+        expect(getNonceAttributes(hit.html)).not.toContain(miss.trustedNonce);
         await expectNoInternalHeader(hit.response);
         await expectScriptExecuted(page, fixtureScripts.trusted);
+        await expectScriptExecuted(page, fixtureScripts.secure);
     });
 
     test('generates a fresh nonce for every cache hit', async function ({page}) {
@@ -62,6 +65,8 @@ export function definePageCacheCspNonceTests(theme: string) {
 
         expect(countOccurrences(hit.html, `nonce="${hit.trustedNonce}"`))
             .toBe(countOccurrences(miss.html, `nonce="${miss.trustedNonce}"`));
+        expect(getNonceAttributes(hit.html).filter(nonce => nonce === hit.trustedNonce).length)
+            .toBe(getNonceAttributes(miss.html).filter(nonce => nonce === miss.trustedNonce).length);
 
         const staleNonces = getNonceAttributes(hit.html)
             .filter(nonce => nonce !== 'injected' && nonce !== hit.trustedNonce);
