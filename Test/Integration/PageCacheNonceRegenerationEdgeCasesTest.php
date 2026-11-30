@@ -31,7 +31,7 @@ class PageCacheNonceRegenerationEdgeCasesTest extends TestCase
     /**
      * @magentoCache full_page enabled
      * @magentoConfigFixture default/system/full_page_cache/caching_application 1
-     * @magentoConfigFixture default/csp/policies/storefront/scripts/inline 0
+     * @magentoConfigFixture current_store csp/policies/storefront/scripts/inline 0
      */
     public function testCacheMissIsLeftUntouched(): void
     {
@@ -47,7 +47,7 @@ class PageCacheNonceRegenerationEdgeCasesTest extends TestCase
     /**
      * @magentoCache full_page enabled
      * @magentoConfigFixture default/system/full_page_cache/caching_application 2
-     * @magentoConfigFixture default/csp/policies/storefront/scripts/inline 0
+     * @magentoConfigFixture current_store csp/policies/storefront/scripts/inline 0
      */
     public function testVarnishCacheHitIsLeftUntouched(): void
     {
@@ -76,8 +76,8 @@ class PageCacheNonceRegenerationEdgeCasesTest extends TestCase
     /**
      * @magentoCache full_page enabled
      * @magentoConfigFixture default/system/full_page_cache/caching_application 1
-     * @magentoConfigFixture default/csp/mode/storefront/report_only 1
-     * @magentoConfigFixture default/csp/policies/storefront/scripts/inline 0
+     * @magentoConfigFixture current_store csp/mode/storefront/report_only 1
+     * @magentoConfigFixture current_store csp/policies/storefront/scripts/inline 0
      */
     public function testReportOnlyHeaderReceivesRegeneratedNonce(): void
     {
@@ -89,8 +89,8 @@ class PageCacheNonceRegenerationEdgeCasesTest extends TestCase
     /**
      * @magentoCache full_page enabled
      * @magentoConfigFixture default/system/full_page_cache/caching_application 1
-     * @magentoConfigFixture default/csp/mode/storefront/report_only 0
-     * @magentoConfigFixture default/csp/policies/storefront/scripts/inline 0
+     * @magentoConfigFixture current_store csp/mode/storefront/report_only 0
+     * @magentoConfigFixture current_store csp/policies/storefront/scripts/inline 0
      */
     public function testEnforcedHeaderReceivesRegeneratedNonce(): void
     {
@@ -102,8 +102,8 @@ class PageCacheNonceRegenerationEdgeCasesTest extends TestCase
     /**
      * @magentoCache full_page enabled
      * @magentoConfigFixture default/system/full_page_cache/caching_application 1
-     * @magentoConfigFixture default/csp/mode/storefront/report_only 0
-     * @magentoConfigFixture default/csp/policies/storefront/scripts/inline 1
+     * @magentoConfigFixture current_store csp/mode/storefront/report_only 0
+     * @magentoConfigFixture current_store csp/policies/storefront/scripts/inline 1
      */
     public function testUnsafeInlinePolicyDoesNotReceiveNonceOnCacheHit(): void
     {

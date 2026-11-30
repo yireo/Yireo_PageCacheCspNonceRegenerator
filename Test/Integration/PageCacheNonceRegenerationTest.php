@@ -48,7 +48,7 @@ class PageCacheNonceRegenerationTest extends TestCase
     /**
      * @magentoCache full_page enabled
      * @magentoConfigFixture default/system/full_page_cache/caching_application 1
-     * @magentoConfigFixture default/csp/policies/storefront/scripts/inline 0
+     * @magentoConfigFixture current_store csp/policies/storefront/scripts/inline 0
      */
     public function testCachedNonceIsRegeneratedOnCacheHit(): void
     {
