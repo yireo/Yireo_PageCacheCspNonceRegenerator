@@ -6,6 +6,7 @@ use Magento\Framework\App\Cache\StateInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\PageCache\Model\Cache\Type;
 use Magento\PageCache\Model\Config as PageCacheConfig;
+use Magento\Store\Model\ScopeInterface;
 
 class Config
 {
@@ -21,7 +22,11 @@ class Config
             return false;
         }
 
-        if (PageCacheConfig::BUILT_IN !== (int)$this->scopeConfig->getValue(PageCacheConfig::XML_PAGECACHE_TYPE)) {
+        $cachingApplication = (int)$this->scopeConfig->getValue(
+            PageCacheConfig::XML_PAGECACHE_TYPE,
+            ScopeInterface::SCOPE_STORE
+        );
+        if (PageCacheConfig::BUILT_IN !== $cachingApplication) {
             return false;
         }
 

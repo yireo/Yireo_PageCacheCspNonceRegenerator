@@ -5,6 +5,7 @@ namespace Yireo\PageCacheCspNonceRegenerator\Test\Unit\Config;
 use Magento\Framework\App\Cache\StateInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\PageCache\Model\Config as PageCacheConfig;
+use Magento\Store\Model\ScopeInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yireo\PageCacheCspNonceRegenerator\Config\Config;
@@ -18,7 +19,7 @@ class ConfigTest extends TestCase
         $cacheState->method('isEnabled')->willReturn($cacheEnabled);
         $scopeConfig = $this->createStub(ScopeConfigInterface::class);
         $scopeConfig->method('getValue')->willReturnMap([
-            [PageCacheConfig::XML_PAGECACHE_TYPE, ScopeConfigInterface::SCOPE_TYPE_DEFAULT, null, $cachingApplication],
+            [PageCacheConfig::XML_PAGECACHE_TYPE, ScopeInterface::SCOPE_STORE, null, $cachingApplication],
         ]);
 
         $this->assertSame($expected, (new Config($cacheState, $scopeConfig))->isPageCacheEnabled());
