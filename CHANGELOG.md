@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.4] - 10 December 2026
+### Fixed
+- Inline scripts are no longer blocked on cached pages when the CSP `script-src` allows `'unsafe-inline'`: the CSP header is now left untouched in that case
+- Nonces printed by the secure HTML renderer (for instance in Luma) are now regenerated on page cache hits, instead of cached pages keeping stale nonces
+
 ## [0.0.3] - 25 November 2026
 ### Fixed
 - Security: on built-in page cache hits, only the nonce Magento generated for the cached page is replaced, so `nonce` attributes in injected markup no longer receive a valid CSP nonce
